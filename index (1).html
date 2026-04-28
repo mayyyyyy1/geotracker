@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#0d1117"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black"/>
+<meta name="apple-mobile-web-app-title" content="GeoTracker"/>
+<title>GeoTracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0d1117;--surface:#161b22;--card:#1c2128;--border:#30363d;
+  --accent:#58a6ff;--green:#3fb950;--orange:#f0883e;--red:#f85149;
+  --purple:#bc8cff;--text:#e6edf3;--muted:#7d8590;--subtle:#484f58;
+  --radius:12px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow:hidden}
+.app{height:100dvh;display:flex;flex-direction:column}
+
+/* HEADER */
+.hdr{
+  padding:14px 16px 10px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+  flex-shrink:0;
+}
+.hdr-logo{display:flex;align-items:center;gap:8px}
+.hdr-icon{
+  width:32px;height:32px;border-radius:8px;
+  background:var(--accent);color:#000;
+  display:grid;place-items:center;font-size:16px;font-weight:700;
+}
+.hdr-name{font-size:17px;font-weight:700;letter-spacing:-.3px}
+.hdr-db{
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  padding:3px 8px;border-radius:20px;
+  border:1px solid var(--border);color:var(--muted);
+}
+
+/* SCROLL AREA */
+.body{flex:1;overflow-y:auto;padding:14px 14px 0}
+.body::-webkit-scrollbar{width:4px}
+.body::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* SECTION TABS */
+.tabs{display:flex;gap:4px;margin-bottom:14px}
+.tab{
+  flex:1;padding:8px 4px;border-radius:8px;border:1px solid var(--border);
+  background:transparent;color:var(--muted);font-size:12px;font-weight:600;
+  cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif;
+}
+.tab.on{background:var(--accent);color:#000;border-color:var(--accent)}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.card-title{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+
+/* FIELDS */
+.field{margin-bottom:10px}
+.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;letter-spacing:.5px}
+.field input{
+  width:100%;background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:10px 12px;color:var(--text);
+  font-family:'JetBrains Mono',monospace;font-size:12px;outline:none;
+  transition:border-color .15s;
+}
+.field input:focus{border-color:var(--accent)}
+.field input::placeholder{color:var(--subtle)}
+
+/* GPS GRID */
+.gps-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gps-cell{}
+.gps-label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.gps-val{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:600;color:var(--accent)}
+.gps-val.dim{color:var(--text);font-size:13px}
+.gps-full{grid-column:1/-1}
+
+/* STATUS STRIP */
+.status-strip{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 14px;border-radius:var(--radius);
+  border:1px solid var(--border);background:var(--card);
+  margin-bottom:12px;
+}
+.status-dot{width:10px;height:10px;border-radius:50%;background:var(--subtle);flex-shrink:0;transition:background .3s}
+.status-dot.ok{background:var(--green)}
+.status-dot.busy{background:var(--orange);animation:pulse 1s infinite}
+.status-dot.err{background:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.status-text{font-size:13px;font-weight:500;flex:1}
+.status-time{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)}
+
+/* BUTTONS */
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.btn{
+  padding:12px 8px;border:1px solid var(--border);border-radius:10px;
+  font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+  cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--card);color:var(--text);
+}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.35;cursor:default;transform:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#000}
+.btn.primary:hover{background:#79baff}
+.btn.success{background:var(--green);border-color:var(--green);color:#000;grid-column:1/-1}
+.btn.success:hover{background:#56d068}
+.btn.danger{border-color:rgba(248,81,73,.4);color:var(--red);background:rgba(248,81,73,.08)}
+.btn.full{grid-column:1/-1}
+
+/* MAP */
+#mapWrap{
+  border-radius:var(--radius);border:1px solid var(--border);
+  overflow:hidden;height:180px;margin-bottom:12px;
+  background:var(--card);display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:6px;color:var(--muted);font-size:13px;
+}
+#mapWrap iframe{width:100%;height:100%;border:none}
+#mapWrap .mico{font-size:28px}
+
+/* RECORD ITEMS */
+.rec{
+  padding:12px 14px;background:var(--card);border:1px solid var(--border);
+  border-radius:10px;margin-bottom:8px;cursor:pointer;transition:border-color .15s;
+}
+.rec:hover{border-color:var(--accent)}
+.rec-top{display:flex;justify-content:space-between;align-items:center}
+.rec-name{font-size:13px;font-weight:600}
+.rec-time{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted)}
+.rec-coords{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:3px}
+
+/* EMPTY */
+.empty{text-align:center;padding:32px 20px;color:var(--muted);font-size:13px}
+.empty span{display:block;font-size:32px;margin-bottom:8px}
+
+/* BADGE */
+.badge-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.section-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.badge{font-family:'JetBrains Mono',monospace;font-size:11px;padding:2px 8px;border-radius:20px;border:1px solid var(--border);color:var(--accent)}
+
+/* TOAST */
+#toast{
+  position:fixed;bottom:76px;left:50%;transform:translateX(-50%);
+  padding:9px 18px;border-radius:10px;border:1px solid var(--border);
+  background:var(--card);font-size:13px;font-weight:600;
+  opacity:0;transition:opacity .25s;z-index:999;white-space:nowrap;pointer-events:none;
+}
+#toast.show{opacity:1}
+#toast.ok{border-color:var(--green);color:var(--green)}
+#toast.err{border-color:var(--red);color:var(--red)}
+#toast.info{border-color:var(--accent);color:var(--accent)}
+
+/* BOTTOM NAV */
+.nav{
+  display:flex;border-top:1px solid var(--border);background:var(--surface);
+  padding:8px 0 calc(8px + env(safe-area-inset-bottom));flex-shrink:0;
+}
+.nav-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+  background:none;border:none;cursor:pointer;
+  color:var(--muted);font-family:'Inter',sans-serif;font-size:10px;font-weight:600;padding:4px;
+  transition:color .15s;
+}
+.nav-btn.on{color:var(--accent)}
+.nav-ico{font-size:18px}
+
+/* GUIDE */
+.guide-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.guide-card h3{font-size:14px;font-weight:700;margin-bottom:10px;color:var(--accent)}
+.guide-card p{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:6px}
+.step-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.step-n{min-width:22px;height:22px;border-radius:50%;background:var(--accent);color:#000;display:grid;place-items:center;font-size:11px;font-weight:700;margin-top:1px}
+.step-t{font-size:13px;color:var(--muted);line-height:1.55}
+.step-t a{color:var(--accent)}
+.step-t strong{color:var(--text)}
+.sql{
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  padding:12px;font-family:'JetBrains Mono',monospace;font-size:11px;
+  color:var(--purple);line-height:1.7;white-space:pre;overflow-x:auto;margin:8px 0 2px;
+}
+.tip{
+  font-size:12px;color:var(--muted);
+  border-left:2px solid var(--accent);padding:6px 10px;
+  border-radius:0 6px 6px 0;background:rgba(88,166,255,.06);
+  margin-top:8px;line-height:1.5;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-logo">
+    <div class="hdr-icon">GT</div>
+    <div class="hdr-name">GeoTracker</div>
+  </div>
+  <div class="hdr-db">⚡ Supabase</div>
+</div>
+
+<!-- BODY -->
+<div class="body" id="body">
+
+<!-- ══════════ TRACKER ══════════ -->
+<div id="pg-tracker">
+
+  <div class="card">
+    <div class="card-title">🔗 Conexión a Supabase</div>
+    <div class="field">
+      <label>Project URL</label>
+      <input id="sbUrl" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co"/>
+    </div>
+    <div class="field">
+      <label>Anon Key</label>
+      <input id="sbKey" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."/>
+    </div>
+    <div class="field">
+      <label>Nombre del dispositivo</label>
+      <input id="alias" type="text" placeholder="Mi celular" value="Mi celular"/>
+    </div>
+    <div class="tip">💡 Obtén URL y Anon Key en <strong>supabase.com → Settings → API</strong></div>
+  </div>
+
+  <!-- STATUS -->
+  <div class="status-strip">
+    <div class="status-dot" id="dot"></div>
+    <div class="status-text" id="statusTxt">Sin ubicación</div>
+    <div class="status-time" id="statusTime"></div>
+  </div>
+
+  <!-- GPS -->
+  <div class="card">
+    <div class="card-title">📡 Datos GPS</div>
+    <div class="gps-grid">
+      <div class="gps-cell"><div class="gps-label">Latitud</div><div class="gps-val" id="vLat">—</div></div>
+      <div class="gps-cell"><div class="gps-label">Longitud</div><div class="gps-val" id="vLon">—</div></div>
+      <div class="gps-cell"><div class="gps-label">Precisión</div><div class="gps-val dim" id="vAcc">—</div></div>
+      <div class="gps-cell"><div class="gps-label">Altitud</div><div class="gps-val dim" id="vAlt">—</div></div>
+    </div>
+  </div>
+
+  <!-- MAP -->
+  <div id="mapWrap">
+    <div class="mico">🗺️</div>
+    <div>El mapa aparece al obtener GPS</div>
+  </div>
+
+  <!-- BUTTONS -->
+  <div class="btn-row">
+    <button class="btn primary" id="btnGps" onclick="doGPS()">📍 Obtener GPS</button>
+    <button class="btn" id="btnWatch" onclick="doWatch()">👁 Seguimiento</button>
+    <button class="btn success" id="btnSave" onclick="doSave()" disabled>💾 Guardar en Supabase</button>
+  </div>
+
+  <!-- RECORDS -->
+  <div class="badge-row">
+    <div class="section-label">Registros guardados</div>
+    <div class="badge" id="cntBadge">0</div>
+  </div>
+  <div id="recList">
+    <div class="empty"><span>🛰️</span>Aún no hay registros</div>
+  </div>
+  <div style="height:16px"></div>
+
+</div><!-- /pg-tracker -->
+
+<!-- ══════════ HISTORIAL ══════════ -->
+<div id="pg-history" style="display:none">
+  <div class="badge-row" style="margin-top:4px">
+    <div class="section-label">Historial en Supabase</div>
+    <button class="btn" style="padding:5px 12px;font-size:11px;width:auto" onclick="loadHistory()">🔄 Cargar</button>
+  </div>
+  <div id="histList">
+    <div class="empty"><span>📡</span>Configura Supabase y presiona Cargar</div>
+  </div>
+  <div style="height:16px"></div>
+</div>
+
+<!-- ══════════ GUÍA ══════════ -->
+<div id="pg-guide" style="display:none">
+  <div style="height:4px"></div>
+
+  <div class="guide-card">
+    <h3>¿Qué es Supabase?</h3>
+    <p>Es una alternativa <strong>gratuita y open-source a Firebase</strong>. Incluye base de datos PostgreSQL, autenticación, APIs automáticas y tiempo real.</p>
+    <p><strong>Tier gratuito incluye:</strong></p>
+    <p>• 500 MB base de datos PostgreSQL</p>
+    <p>• APIs REST ilimitadas</p>
+    <p>• Sin tarjeta de crédito</p>
+    <p>• 2 proyectos simultáneos</p>
+  </div>
+
+  <div class="guide-card">
+    <h3>Paso 1 — Crear cuenta en Supabase</h3>
+    <div class="step-row">
+      <div class="step-n">1</div>
+      <div class="step-t">Ve a <a href="https://supabase.com" target="_blank">supabase.com</a> y da clic en <strong>"Start your project"</strong></div>
+    </div>
+    <div class="step-row">
+      <div class="step-n">2</div>
+      <div class="step-t">Regístrate con tu correo o con tu cuenta de GitHub (es gratis)</div>
+    </div>
+    <div class="step-row">
+      <div class="step-n">3</div>
+      <div class="step-t">Crea un <strong>New Project</strong> → elige nombre y contraseña para la BD → da clic en <strong>Create project</strong></div>
+    </div>
+  </div>
+
+  <div class="guide-card">
+    <h3>Paso 2 — Crear la tabla en la base de datos</h3>
+    <div class="step-row">
+      <div class="step-n">1</div>
+      <div class="step-t">En tu proyecto Supabase, ve al menú izquierdo → <strong>SQL Editor</strong></div>
+    </div>
+    <div class="step-row">
+      <div class="step-n">2</div>
+      <div class="step-t">Da clic en <strong>New query</strong> y pega este código:</div>
+    </div>
+    <div class="sql">CREATE TABLE ubicaciones (
+  id BIGSERIAL PRIMARY KEY,
+  alias TEXT,
+  latitud DOUBLE PRECISION,
+  longitud DOUBLE PRECISION,
+  precision_m DOUBLE PRECISION,
+  altitud DOUBLE PRECISION,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE ubicaciones
+  ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "acceso_publico"
+  ON ubicaciones FOR ALL
+  USING (true) WITH CHECK (true);</div>
+    <div class="step-row" style="margin-top:10px">
+      <div class="step-n">3</div>
+      <div class="step-t">Presiona el botón <strong>Run</strong> (o Ctrl+Enter). Debes ver "Success"</div>
+    </div>
+  </div>
+
+  <div class="guide-card">
+    <h3>Paso 3 — Copiar URL y clave</h3>
+    <div class="step-row">
+      <div class="step-n">1</div>
+      <div class="step-t">En el menú izquierdo de Supabase ve a <strong>Project Settings → API</strong></div>
+    </div>
+    <div class="step-row">
+      <div class="step-n">2</div>
+      <div class="step-t">Copia la <strong>Project URL</strong> (empieza con https://)</div>
+    </div>
+    <div class="step-row">
+      <div class="step-n">3</div>
+      <div class="step-t">Copia la <strong>anon / public key</strong> (el JWT largo)</div>
+    </div>
+    <div class="step-row">
+      <div class="step-n">4</div>
+      <div class="step-t">Pégalos en la pestaña <strong>Tracker</strong> de esta app y guarda</div>
+    </div>
+  </div>
+
+  <div class="guide-card">
+    <h3>Paso 4 — Instalar la app en tu celular</h3>
+    <div class="step-row">
+      <div class="step-n">A</div>
+      <div class="step-t"><strong>Android (Chrome):</strong> Menú ⋮ → "Agregar a pantalla de inicio" → Instalar</div>
+    </div>
+    <div class="step-row">
+      <div class="step-n">B</div>
+      <div class="step-t"><strong>iPhone (Safari):</strong> Icono de compartir ↑ → "Agregar a pantalla de inicio"</div>
+    </div>
+    <div class="tip">💡 Para que funcione en el celular, sube el archivo HTML a <a href="https://netlify.com/drop" target="_blank">netlify.com/drop</a> (arrastra el archivo, es gratis y te da un link público)</div>
+  </div>
+
+  <div style="height:16px"></div>
+</div><!-- /pg-guide -->
+
+</div><!-- /body -->
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- BOTTOM NAV -->
+<nav class="nav">
+  <button class="nav-btn on" id="nb-tracker" onclick="goPg('tracker',this)">
+    <span class="nav-ico">📡</span>Tracker
+  </button>
+  <button class="nav-btn" id="nb-history" onclick="goPg('history',this)">
+    <span class="nav-ico">📜</span>Historial
+  </button>
+  <button class="nav-btn" id="nb-guide" onclick="goPg('guide',this)">
+    <span class="nav-ico">📖</span>Guía
+  </button>
+</nav>
+
+<script>
+/* ── state ── */
+let pos=null, watchId=null, watching=false, localRecs=[];
+
+/* ── nav ── */
+function goPg(name,btn){
+  ['tracker','history','guide'].forEach(n=>document.getElementById('pg-'+n).style.display='none');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('pg-'+name).style.display='';
+  btn.classList.add('on');
+  document.getElementById('body').scrollTop=0;
+  if(name==='history') loadHistory();
+}
+
+/* ── config persist ── */
+function cfg(){return{url:document.getElementById('sbUrl').value.trim().replace(/\/$/,''),key:document.getElementById('sbKey').value.trim(),alias:document.getElementById('alias').value.trim()||'Celular'}}
+['sbUrl','sbKey','alias'].forEach(id=>document.getElementById(id).addEventListener('input',saveConf));
+function saveConf(){localStorage.setItem('gtc',JSON.stringify({u:document.getElementById('sbUrl').value,k:document.getElementById('sbKey').value,a:document.getElementById('alias').value}))}
+(function loadConf(){try{const c=JSON.parse(localStorage.getItem('gtc')||'{}');if(c.u)document.getElementById('sbUrl').value=c.u;if(c.k)document.getElementById('sbKey').value=c.k;if(c.a)document.getElementById('alias').value=c.a;}catch(e){}})();
+
+/* ── toast ── */
+function toast(msg,type='info'){const el=document.getElementById('toast');el.textContent=msg;el.className='show '+type;clearTimeout(window._tt);window._tt=setTimeout(()=>el.className='',2800)}
+
+/* ── status ── */
+function setStatus(state,txt){
+  const d=document.getElementById('dot');
+  d.className='status-dot'+(state==='ok'?' ok':state==='busy'?' busy':state==='err'?' err':'');
+  document.getElementById('statusTxt').textContent=txt;
+  if(state==='ok')document.getElementById('statusTime').textContent=new Date().toLocaleTimeString('es-MX');
+}
+
+/* ── GPS ── */
+function doGPS(){
+  if(!navigator.geolocation){toast('GPS no disponible','err');return}
+  setStatus('busy','Obteniendo ubicación…');
+  document.getElementById('btnGps').disabled=true;
+  navigator.geolocation.getCurrentPosition(
+    p=>{pos=p;updateDisplay(p);document.getElementById('btnGps').disabled=false;document.getElementById('btnSave').disabled=false;toast('📍 Ubicación obtenida','ok')},
+    e=>{setStatus('err','Error GPS');document.getElementById('btnGps').disabled=false;toast('Error: '+e.message,'err')},
+    {enableHighAccuracy:true,timeout:15000}
+  );
+}
+
+function doWatch(){
+  if(watching){
+    navigator.geolocation.clearWatch(watchId);watching=false;watchId=null;
+    document.getElementById('btnWatch').textContent='👁 Seguimiento';
+    setStatus('','Seguimiento detenido');
+    toast('Seguimiento detenido','info');
+  } else {
+    if(!navigator.geolocation){toast('GPS no disponible','err');return}
+    watching=true;
+    document.getElementById('btnWatch').textContent='🟥 Detener';
+    setStatus('busy','Rastreando…');
+    watchId=navigator.geolocation.watchPosition(
+      p=>{pos=p;updateDisplay(p);document.getElementById('btnSave').disabled=false},
+      e=>toast('Error watch: '+e.message,'err'),
+      {enableHighAccuracy:true}
+    );
+    toast('Seguimiento activo','ok');
+  }
+}
+
+function updateDisplay(p){
+  const c=p.coords;
+  document.getElementById('vLat').textContent=c.latitude.toFixed(6);
+  document.getElementById('vLon').textContent=c.longitude.toFixed(6);
+  document.getElementById('vAcc').textContent=c.accuracy?Math.round(c.accuracy)+' m':'—';
+  document.getElementById('vAlt').textContent=c.altitude?Math.round(c.altitude)+' m':'—';
+  setStatus('ok','Ubicación activa');
+  showMap(c.latitude,c.longitude);
+}
+
+function showMap(lat,lon){
+  document.getElementById('mapWrap').innerHTML=
+    `<iframe src="https://maps.google.com/maps?q=${lat},${lon}&z=16&output=embed" allowfullscreen loading="lazy"></iframe>`;
+}
+
+/* ── SAVE ── */
+async function doSave(){
+  if(!pos){toast('Primero obtén tu ubicación','err');return}
+  const {url,key,alias}=cfg();
+  if(!url||!key){toast('Configura Supabase primero','err');return}
+  const btn=document.getElementById('btnSave');
+  btn.disabled=true;btn.textContent='⏳ Guardando…';
+  const body={alias,latitud:pos.coords.latitude,longitud:pos.coords.longitude,precision_m:pos.coords.accuracy||null,altitud:pos.coords.altitude||null};
+  try{
+    const r=await fetch(url+'/rest/v1/ubicaciones',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':key,'Authorization':'Bearer '+key,'Prefer':'return=representation'},
+      body:JSON.stringify(body)
+    });
+    if(!r.ok){const e=await r.json();throw new Error(e.message||e.hint||'HTTP '+r.status)}
+    const data=await r.json();
+    addRec(data[0]||{...body,id:Date.now(),created_at:new Date().toISOString()});
+    toast('✅ Guardado en Supabase','ok');
+  }catch(e){toast('❌ '+e.message,'err');console.error(e)}
+  finally{btn.disabled=false;btn.textContent='💾 Guardar en Supabase'}
+}
+
+function addRec(row){
+  localRecs.unshift(row);
+  document.getElementById('cntBadge').textContent=localRecs.length;
+  renderLocalRecs();
+}
+
+function renderLocalRecs(){
+  const el=document.getElementById('recList');
+  if(!localRecs.length){el.innerHTML='<div class="empty"><span>🛰️</span>Aún no hay registros</div>';return}
+  el.innerHTML=localRecs.slice(0,15).map(recHTML).join('');
+}
+
+function recHTML(r){
+  const dt=new Date(r.created_at);
+  return`<div class="rec" onclick="flyTo(${r.latitud},${r.longitud})">
+    <div class="rec-top"><div class="rec-name">📍 ${r.alias||'Dispositivo'}</div><div class="rec-time">${dt.toLocaleDateString('es-MX')} ${dt.toLocaleTimeString('es-MX')}</div></div>
+    <div class="rec-coords">${Number(r.latitud).toFixed(6)}, ${Number(r.longitud).toFixed(6)}${r.precision_m?' · ±'+Math.round(r.precision_m)+'m':''}</div>
+  </div>`;
+}
+
+function flyTo(lat,lon){
+  showMap(lat,lon);
+  goPg('tracker',document.getElementById('nb-tracker'));
+  toast('📍 Mostrando ubicación','info');
+}
+
+/* ── HISTORY ── */
+async function loadHistory(){
+  const {url,key}=cfg();
+  const el=document.getElementById('histList');
+  if(!url||!key){el.innerHTML='<div class="empty"><span>🔑</span>Configura URL y Anon Key en Tracker</div>';return}
+  el.innerHTML='<div class="empty"><span>⏳</span>Cargando…</div>';
+  try{
+    const r=await fetch(url+'/rest/v1/ubicaciones?order=created_at.desc&limit=50',{
+      headers:{'apikey':key,'Authorization':'Bearer '+key}
+    });
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const data=await r.json();
+    document.getElementById('cntBadge').textContent=data.length;
+    localRecs=data;
+    renderLocalRecs();
+    el.innerHTML=data.length?data.map(recHTML).join(''):'<div class="empty"><span>📡</span>Sin registros aún</div>';
+  }catch(e){el.innerHTML=`<div class="empty"><span>❌</span>${e.message}</div>`}
+}
+</script>
+</body>
+</html>
